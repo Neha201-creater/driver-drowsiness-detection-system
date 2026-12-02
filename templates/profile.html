@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile - Driver Safety Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- PROFILE PAGE FIX -->
+    <style>
+        /* Main profile layout */
+        .profile-layout {
+            display: grid !important;
+            grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr) !important;
+            gap: 24px !important;
+            width: 100% !important;
+            align-items: start !important;
+        }
+
+        /* Left side */
+        .profile-left {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+
+        /* Right side */
+        .profile-right {
+            min-width: 0 !important;
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 18px !important;
+        }
+
+        .profile-main-card,
+        .account-card,
+        .safety-banner,
+        .quick-card,
+        .safety-message {
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        /* Keep profile header in one row */
+        .profile-header {
+            display: flex !important;
+            align-items: center !important;
+            gap: 20px !important;
+        }
+
+        .profile-user-info {
+            flex: 1 !important;
+            min-width: 0 !important;
+        }
+
+        .profile-edit {
+            margin-left: auto !important;
+            flex-shrink: 0 !important;
+        }
+
+        /* Responsive layout */
+        @media (max-width: 900px) {
+            .profile-layout {
+                grid-template-columns: 1fr !important;
+            }
+
+            .profile-right {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 17h14"></path>
+                    <path d="M6 17l1-6h10l1 6"></path>
+                    <path d="M8 11l1.5-3h5L16 11"></path>
+
+                    <circle cx="8" cy="17" r="1.5"></circle>
+                    <circle cx="16" cy="17" r="1.5"></circle>
+                </svg>
+            </div>
+
+            <div class="brand-text">
+                <strong>Driver Safety</strong>
+                <span>Monitor</span>
+            </div>
+
+        </div>
+
+
+        <nav>
+
+            <!-- HOME -->
+            <a href="/dashboard">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 11.5L12 4l9 7.5"></path>
+                        <path d="M5 10.5V20h14v-9.5"></path>
+                        <path d="M9 20v-5h6v5"></path>
+                    </svg>
+                </span>
+
+                <span>Home</span>
+
+            </a>
+
+
+            <!-- LIVE MONITOR -->
+            <a href="/monitor">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="8"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+
+                <span>Live Monitor</span>
+
+            </a>
+
+
+            <!-- HISTORY -->
+            <a href="/history">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 5h16"></path>
+                        <path d="M4 10h16"></path>
+                        <path d="M4 15h16"></path>
+                        <path d="M4 20h10"></path>
+                    </svg>
+                </span>
+
+                <span>History</span>
+
+            </a>
+
+
+            <!-- PROFILE -->
+            <a class="active" href="/profile">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"></path>
+                    </svg>
+                </span>
+
+                <span>Profile</span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- LOGOUT -->
+        <a class="logout" href="/logout">
+
+            <span class="sidebar-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 17l5-5-5-5"></path>
+                    <path d="M15 12H3"></path>
+                    <path d="M20 4v16"></path>
+                </svg>
+            </span>
+
+            <span>Logout</span>
+
+        </a>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <strong>Profile</strong>
+            </div>
+
+
+            <a href="/profile" class="user">
+
+                <div class="user-circle">
+                    {{ user_name[0].upper() }}
+                </div>
+
+                <span>{{ user_name }}</span>
+
+            </a>
+
+        </header>
+
+
+
+        <!-- =====================================================
+             PAGE CONTENT
+             ===================================================== -->
+
+        <section class="content">
+
+
+            <!-- PAGE HEADING -->
+
+            <div class="page-heading">
+
+                <h1>Profile</h1>
+
+                <p>
+                    View your account information.
+                </p>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 PROFILE TWO-COLUMN LAYOUT
+                 ================================================= -->
+
+            <div class="profile-layout">
+
+
+                <!-- =============================================
+                     LEFT SIDE
+                     ============================================= -->
+
+                <div class="profile-left">
+
+
+                    <!-- PROFILE CARD -->
+
+                    <div class="monitor-card profile-main-card">
+
+
+                        <!-- PROFILE HEADER -->
+
+                        <div class="profile-header">
+
+                            <div class="profile-avatar">
+                                {{ user_name[0].upper() }}
+                            </div>
+
+
+                            <div class="profile-user-info">
+
+                                <h2>
+                                    {{ user_name }}
+                                </h2>
+
+                                <p>
+                                    Driver Safety Monitor User
+                                </p>
+
+                                <span class="account-badge">
+                                    ● Active Account
+                                </span>
+
+                            </div>
+
+
+                            <div class="profile-edit">
+
+                                <button
+                                    type="button"
+                                    id="editProfileBtn">
+
+                                    Edit Profile
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- PERSONAL INFORMATION -->
+
+                        <div class="section-title">
+                            Personal Information
+                        </div>
+
+
+
+                        <form
+                            method="POST"
+                            action="/update-profile"
+                            id="profileForm">
+
+
+                            <div class="profile-details">
+
+
+                                <!-- NAME -->
+
+                                <div class="profile-field">
+
+                                    <span>
+                                        Name
+                                    </span>
+
+                                    <input
+                                        type="text"
+                                        id="profileName"
+                                        name="name"
+                                        value="{{ user_name }}"
+                                        disabled
+                                    >
+
+                                </div>
+
+
+
+                                <!-- EMAIL -->
+
+                                <div class="profile-field">
+
+                                    <span>
+                                        Email
+                                    </span>
+
+                                    <input
+                                        type="email"
+                                        id="profileEmail"
+                                        name="email"
+                                        value="{{ user_email }}"
+                                        disabled
+                                    >
+
+                                </div>
+
+
+
+                                <!-- ROLE -->
+
+                                <div class="profile-field">
+
+                                    <span>
+                                        Role
+                                    </span>
+
+                                    <strong>
+                                        Driver
+                                    </strong>
+
+                                </div>
+
+
+
+                                <!-- ACCOUNT STATUS -->
+
+                                <div class="profile-field">
+
+                                    <span>
+                                        Account Status
+                                    </span>
+
+                                    <strong class="active-account">
+                                        Active
+                                    </strong>
+
+                                </div>
+
+
+                            </div>
+
+
+
+                            <!-- SAVE / CANCEL BUTTONS -->
+
+                            <div
+                                class="profile-buttons"
+                                id="profileButtons">
+
+                                <button
+                                    type="submit"
+                                    class="save-profile">
+
+                                    Save Changes
+
+                                </button>
+
+
+                                <button
+                                    type="button"
+                                    class="cancel-profile"
+                                    id="cancelProfileBtn">
+
+                                    Cancel
+
+                                </button>
+
+                            </div>
+
+
+                        </form>
+
+                    </div>
+
+
+
+                    <!-- =========================================
+                         ACCOUNT INFORMATION
+                         ========================================= -->
+
+                    <div class="monitor-card account-card">
+
+
+                        <div class="section-title">
+                            Account Information
+                        </div>
+
+
+                        <div class="account-row">
+
+                            <div>
+
+                                <strong>
+                                    Driver Safety Monitor
+                                </strong>
+
+                                <p>
+                                    Your account is ready for
+                                    real-time monitoring.
+                                </p>
+
+                            </div>
+
+
+                            <span class="status-dot">
+                                Active
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =============================================
+                     RIGHT SIDE
+                     ============================================= -->
+
+                <div class="profile-right">
+
+
+                    <!-- DRIVE SAFE BANNER -->
+
+                    <div class="safety-banner">
+
+                        <div class="safety-icon">
+                            ✓
+                        </div>
+
+
+                        <div>
+
+                            <h3>
+                                Drive Safe, Stay Alert
+                            </h3>
+
+                            <p>
+                                Keep monitoring your alertness
+                                for a safer driving experience.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- QUICK ACTIONS -->
+
+                    <div class="quick-card">
+
+                        <h2>
+                            Quick Actions
+                        </h2>
+
+
+
+                        <!-- VIEW HISTORY -->
+
+                        <a
+                            href="/history"
+                            class="quick-action">
+
+                            <div class="quick-icon">
+                                ↻
+                            </div>
+
+
+                            <div>
+
+                                <h3>
+                                    View History
+                                </h3>
+
+                                <p>
+                                    Check your previous
+                                    driving records
+                                </p>
+
+                            </div>
+
+
+                            <span>
+                                ›
+                            </span>
+
+                        </a>
+
+
+
+                        <!-- LIVE MONITORING -->
+
+                        <a
+                            href="/monitor"
+                            class="quick-action">
+
+                            <div class="quick-icon">
+                                ◉
+                            </div>
+
+
+                            <div>
+
+                                <h3>
+                                    Live Monitoring
+                                </h3>
+
+                                <p>
+                                    Start real-time driver
+                                    monitoring
+                                </p>
+
+                            </div>
+
+
+                            <span>
+                                ›
+                            </span>
+
+                        </a>
+
+
+                    </div>
+
+
+
+                    <!-- SAFETY MESSAGE -->
+
+                    <div class="safety-message">
+
+
+                        <div class="safety-message-icon">
+                            ✓
+                        </div>
+
+
+                        <div>
+
+                            <h3>
+                                Your safety matters
+                            </h3>
+
+                            <p>
+                                Stay alert and use the
+                                monitoring system whenever
+                                required.
+                            </p>
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- =========================================================
+     PROFILE EDIT JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+    const editProfileBtn =
+        document.getElementById("editProfileBtn");
+
+    const profileName =
+        document.getElementById("profileName");
+
+    const profileEmail =
+        document.getElementById("profileEmail");
+
+    const profileButtons =
+        document.getElementById("profileButtons");
+
+    const cancelProfileBtn =
+        document.getElementById("cancelProfileBtn");
+
+
+    /* EDIT PROFILE */
+
+    editProfileBtn.addEventListener("click", function () {
+
+        profileName.disabled = false;
+
+        profileEmail.disabled = false;
+
+        profileName.focus();
+
+        editProfileBtn.style.display = "none";
+
+        profileButtons.style.display = "flex";
+
+    });
+
+
+
+    /* CANCEL EDIT */
+
+    cancelProfileBtn.addEventListener("click", function () {
+
+        profileName.value =
+            "{{ user_name }}";
+
+        profileEmail.value =
+            "{{ user_email }}";
+
+        profileName.disabled = true;
+
+        profileEmail.disabled = true;
+
+        profileButtons.style.display = "none";
+
+        editProfileBtn.style.display = "block";
+
+    });
+
+</script>
+
+
+</body>
+
+</html>

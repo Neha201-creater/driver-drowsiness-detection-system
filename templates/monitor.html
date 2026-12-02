@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Live Monitor - Driver Safety Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* ================= TOPBAR ================= */
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+
+        /* ================= NOTIFICATION ================= */
+
+        .notification-btn {
+            position: relative;
+
+            width: 42px;
+            height: 42px;
+
+            border: none;
+            background: transparent;
+
+            cursor: pointer;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+        }
+
+
+        .notification-btn:hover {
+            background: #eef3fb;
+        }
+
+
+        .notification-btn svg {
+            width: 23px;
+            height: 23px;
+
+            fill: none;
+
+            stroke: #1f3b70;
+            stroke-width: 1.8;
+
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+
+        .notification-badge {
+            position: absolute;
+
+            top: 1px;
+            right: 0;
+
+            min-width: 17px;
+            height: 17px;
+
+            padding: 0 4px;
+
+            border-radius: 20px;
+
+            background: #ef4444;
+            color: white;
+
+            font-size: 10px;
+            font-weight: 700;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+
+        /* ================= COMBINED ALERT POPUP ================= */
+
+        .combined-alert-popup {
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            background: rgba(15, 23, 42, 0.45);
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            opacity: 0;
+            visibility: hidden;
+
+            pointer-events: none;
+
+            transition:
+                opacity 0.25s ease,
+                visibility 0.25s ease;
+
+            z-index: 99999;
+        }
+
+
+        .combined-alert-popup.show {
+            opacity: 1;
+            visibility: visible;
+
+            pointer-events: auto;
+        }
+
+
+        .combined-alert-box {
+            width: 380px;
+
+            max-width: calc(100% - 40px);
+
+            background: #ffffff;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            text-align: center;
+
+            box-shadow:
+                0 20px 50px rgba(15, 23, 42, 0.20);
+
+            transform:
+                translateY(-12px)
+                scale(0.96);
+
+            transition:
+                transform 0.25s ease;
+        }
+
+
+        .combined-alert-popup.show
+        .combined-alert-box {
+
+            transform:
+                translateY(0)
+                scale(1);
+        }
+
+
+        .combined-alert-icon {
+
+            width: 64px;
+            height: 64px;
+
+            margin: 0 auto 18px;
+
+            border-radius: 50%;
+
+            background: #fff1f2;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+        }
+
+
+        .combined-alert-icon svg {
+
+            width: 34px;
+            height: 34px;
+
+            fill: none;
+
+            stroke: #ef4444;
+
+            stroke-width: 1.8;
+
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+
+        .combined-alert-box h2 {
+
+            margin: 0 0 10px;
+
+            color: #142943;
+
+            font-size: 22px;
+
+            font-weight: 700;
+        }
+
+
+        .combined-alert-box p {
+
+            margin: 0 0 10px;
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+        }
+
+
+        .combined-alert-count {
+
+            margin-top: 14px !important;
+
+            color: #142943 !important;
+        }
+
+
+        .combined-alert-count strong {
+
+            color: #ef4444;
+
+            font-size: 18px;
+        }
+
+
+        #closeCombinedAlert {
+
+            margin-top: 18px;
+
+            width: 100%;
+
+            border: none;
+
+            border-radius: 10px;
+
+            padding: 12px 18px;
+
+            background: #142943;
+
+            color: #ffffff;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: background 0.2s ease;
+        }
+
+
+        #closeCombinedAlert:hover {
+
+            background: #1e3a5f;
+        }
+
+
+        @media (max-width: 480px) {
+
+            .combined-alert-box {
+
+                width: 320px;
+
+                padding: 25px 20px;
+            }
+
+            .combined-alert-box h2 {
+
+                font-size: 20px;
+            }
+
+            .combined-alert-icon {
+
+                width: 58px;
+                height: 58px;
+            }
+
+            .combined-alert-icon svg {
+
+                width: 30px;
+                height: 30px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+
+        <div class="brand">
+
+            <div class="brand-icon">
+
+                <svg viewBox="0 0 24 24">
+
+                    <path d="M5 17"></path>
+
+                    <path d="M5 17h14"></path>
+
+                    <path d="M6 17l1-6h10l1 6"></path>
+
+                    <path d="M8 11l1.5-3h5L16 11"></path>
+
+                    <circle cx="8" cy="17" r="1.5"></circle>
+
+                    <circle cx="16" cy="17" r="1.5"></circle>
+
+                </svg>
+
+            </div>
+
+
+            <div>
+
+                <strong>Driver Safety</strong>
+
+                <span>Monitor</span>
+
+            </div>
+
+        </div>
+
+
+        <nav>
+
+
+            <!-- Dashboard -->
+
+            <a href="/dashboard">
+
+                <span class="sidebar-icon">
+
+                    <svg viewBox="0 0 24 24">
+
+                        <path d="M3 11.5L12 4l9 7.5"></path>
+
+                        <path d="M5 10.5V20h14v-9.5"></path>
+
+                        <path d="M9 20v-5h6v5"></path>
+
+                    </svg>
+
+                </span>
+
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <!-- Live Monitor -->
+
+            <a class="active" href="/monitor">
+
+                <span class="sidebar-icon">
+
+                    <svg viewBox="0 0 24 24">
+
+                        <circle cx="12" cy="12" r="8"></circle>
+
+                        <circle cx="12" cy="12" r="3"></circle>
+
+                    </svg>
+
+                </span>
+
+                <span>Live Monitor</span>
+
+            </a>
+
+
+            <!-- History -->
+
+            <a href="/history">
+
+                <span class="sidebar-icon">
+
+                    <svg viewBox="0 0 24 24">
+
+                        <path d="M4 5h16"></path>
+
+                        <path d="M4 10h16"></path>
+
+                        <path d="M4 15h16"></path>
+
+                        <path d="M4 20h10"></path>
+
+                    </svg>
+
+                </span>
+
+                <span>History</span>
+
+            </a>
+
+
+            <!-- Profile -->
+
+            <a href="/profile">
+
+                <span class="sidebar-icon">
+
+                    <svg viewBox="0 0 24 24">
+
+                        <circle cx="12" cy="8" r="3.5"></circle>
+
+                        <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"></path>
+
+                    </svg>
+
+                </span>
+
+                <span>Profile</span>
+
+            </a>
+
+
+        </nav>
+
+
+        <!-- Logout -->
+
+        <a class="logout" href="/logout">
+
+            ↪
+
+            <span>Logout</span>
+
+        </a>
+
+
+    </aside>
+
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+
+        <!-- ================= TOP BAR ================= -->
+
+        <header class="topbar">
+
+
+            <div>
+
+                <strong>Live Monitoring</strong>
+
+            </div>
+
+
+            <!-- Notification + Profile -->
+
+            <div class="topbar-right">
+
+
+                <!-- Notification -->
+
+                <button
+                    class="notification-btn"
+                    id="notificationButton"
+                    type="button"
+                    title="Notifications"
+                >
+
+                    <svg viewBox="0 0 24 24">
+
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+
+                        <path d="M10 21h4"></path>
+
+                    </svg>
+
+
+                    <span
+                        id="notificationBadge"
+                        class="notification-badge"
+                    >
+                        0
+                    </span>
+
+                </button>
+
+
+                <!-- Profile -->
+
+                <a href="/profile" class="user">
+
+                    <div class="user-circle">
+
+                        {{ user_name[0].upper() }}
+
+                    </div>
+
+                    <span>{{ user_name }}</span>
+
+                </a>
+
+
+            </div>
+
+        </header>
+
+
+
+        <!-- ================= CONTENT ================= -->
+
+        <section class="content">
+
+
+            <!-- Page Heading -->
+
+            <div class="page-heading">
+
+                <h1>Live Monitoring</h1>
+
+                <p>
+                    Monitor driver activity in real time.
+                </p>
+
+            </div>
+
+
+
+            <!-- ================= MONITORING LAYOUT ================= -->
+
+            <div class="monitor-grid">
+
+
+                <!-- ================= CAMERA ================= -->
+
+                <div class="camera-panel">
+
+
+                    <div class="panel-header">
+
+
+                        <div>
+
+                            <h2>Camera Feed</h2>
+
+                            <p>
+                                Live driver monitoring
+                            </p>
+
+                        </div>
+
+
+                        <div class="live-badge">
+
+                            ● LIVE
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- Camera -->
+
+                    <div class="camera-box">
+
+                        <img
+                            src="{{ url_for('video_feed') }}"
+                            alt="Live Camera Feed"
+                            style="
+                                width: 100%;
+                                height: 100%;
+                                object-fit: cover;
+                            "
+                        >
+
+                    </div>
+
+
+
+                    <!-- Buttons -->
+
+                    <div class="monitor-buttons">
+
+
+                        <button
+                            id="start-button"
+                            class="start-btn"
+                            onclick="startMonitoring()"
+                        >
+
+                            Start Monitoring
+
+                        </button>
+
+
+                        <button
+                            id="stop-button"
+                            class="stop-btn"
+                            onclick="stopMonitoring()"
+                            disabled
+                        >
+
+                            Stop
+
+                        </button>
+
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- ================= STATUS ================= -->
+
+                <div class="monitor-side">
+
+
+                    <!-- Driver Status -->
+
+                    <div class="monitor-card">
+
+
+                        <p class="card-label">
+
+                            Driver Status
+
+                        </p>
+
+
+                        <div class="driver-status">
+
+                            <span class="status-dot"></span>
+
+                            <span id="driver-status">
+
+                                AWAKE
+
+                            </span>
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- EAR -->
+
+                    <div class="monitor-card">
+
+
+                        <p class="card-label">
+
+                            Eye Aspect Ratio
+
+                        </p>
+
+
+                        <h2 id="ear-value">
+
+                            0.29
+
+                        </h2>
+
+
+                        <span class="small-text">
+
+                            EAR
+
+                        </span>
+
+
+                    </div>
+
+
+
+                    <!-- MAR -->
+
+                    <div class="monitor-card">
+
+
+                        <p class="card-label">
+
+                            Mouth Aspect Ratio
+
+                        </p>
+
+
+                        <h2 id="mar-value">
+
+                            0.18
+
+                        </h2>
+
+
+                        <span class="small-text">
+
+                            MAR
+
+                        </span>
+
+
+                    </div>
+
+
+
+                    <!-- Session -->
+
+                    <div class="monitor-card">
+
+
+                        <p class="card-label">
+
+                            Session Time
+
+                        </p>
+
+
+                        <h2 id="session-time">
+
+                            00:00
+
+                        </h2>
+
+
+                        <span class="small-text">
+
+                            Monitoring duration
+
+                        </span>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- ================= SYSTEM ALERT ================= -->
+
+            <div class="monitor-alert">
+
+
+                <div>
+
+                    <strong>System Status</strong>
+
+
+                    <p id="system-message">
+
+                        Monitoring has not started yet.
+
+                    </p>
+
+
+                </div>
+
+
+                <span
+                    id="system-status"
+                    class="ready"
+                >
+
+                    READY
+
+                </span>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+
+<!-- ====================================================== -->
+<!--                 COMBINED ALERT POPUP                  -->
+<!-- ====================================================== -->
+
+<div
+    id="combinedAlertPopup"
+    class="combined-alert-popup"
+>
+
+
+    <div class="combined-alert-box">
+
+
+        <div class="combined-alert-icon">
+
+
+            <svg viewBox="0 0 24 24">
+
+                <path d="M12 3L2.5 20h19L12 3z"></path>
+
+                <path d="M12 9v5"></path>
+
+                <circle
+                    cx="12"
+                    cy="17.5"
+                    r="0.7"
+                ></circle>
+
+            </svg>
+
+
+        </div>
+
+
+
+        <h2>
+
+            Drowsiness Alert
+
+        </h2>
+
+
+
+        <p>
+
+            Multiple drowsiness events have been detected.
+
+        </p>
+
+
+
+        <p class="combined-alert-count">
+
+            Combined Alerts:
+
+            <strong id="combinedAlertCount">
+
+                0
+
+            </strong>
+
+        </p>
+
+
+
+        <button
+            type="button"
+            id="closeCombinedAlert"
+        >
+
+            OK
+
+        </button>
+
+
+    </div>
+
+
+</div>
+
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+
+/* ================= SESSION TIMER ================= */
+
+let sessionSeconds = 0;
+
+let sessionTimer = null;
+
+
+
+/* ================= POPUP STATE ================= */
+
+let combinedAlertShown = false;
+
+
+
+/* ================= START MONITORING ================= */
+
+async function startMonitoring() {
+
+
+    await fetch("/start");
+
+
+    document.getElementById(
+        "start-button"
+    ).disabled = true;
+
+
+    document.getElementById(
+        "stop-button"
+    ).disabled = false;
+
+
+    if (sessionTimer !== null) {
+
+        clearInterval(sessionTimer);
+
+    }
+
+
+    sessionSeconds = 0;
+
+
+    document.getElementById(
+        "session-time"
+    ).innerText = "00:00";
+
+
+    /*
+       Reset popup state for a new session.
+    */
+
+    combinedAlertShown = false;
+
+
+    document.getElementById(
+        "combinedAlertPopup"
+    ).classList.remove("show");
+
+
+    sessionTimer = setInterval(() => {
+
+
+        sessionSeconds++;
+
+
+        let minutes =
+            Math.floor(sessionSeconds / 60);
+
+
+        let seconds =
+            sessionSeconds % 60;
+
+
+        document.getElementById(
+            "session-time"
+        ).innerText =
+
+            String(minutes).padStart(2, "0")
+            + ":"
+            + String(seconds).padStart(2, "0");
+
+
+    }, 1000);
+
+}
+
+
+
+/* ================= STOP MONITORING ================= */
+
+async function stopMonitoring() {
+
+
+    await fetch("/stop");
+
+
+    document.getElementById(
+        "start-button"
+    ).disabled = false;
+
+
+    document.getElementById(
+        "stop-button"
+    ).disabled = true;
+
+
+    clearInterval(sessionTimer);
+
+
+    sessionTimer = null;
+
+
+    sessionSeconds = 0;
+
+
+    document.getElementById(
+        "session-time"
+    ).innerText = "00:00";
+
+
+    /*
+       Reset popup for next session.
+    */
+
+    combinedAlertShown = false;
+
+
+    document.getElementById(
+        "combinedAlertPopup"
+    ).classList.remove("show");
+
+
+    document.getElementById(
+        "notificationBadge"
+    ).innerText = "0";
+
+}
+
+
+
+/* ================= POPUP ELEMENTS ================= */
+
+const combinedAlertPopup =
+    document.getElementById(
+        "combinedAlertPopup"
+    );
+
+
+const combinedAlertCountElement =
+    document.getElementById(
+        "combinedAlertCount"
+    );
+
+
+const closeCombinedAlert =
+    document.getElementById(
+        "closeCombinedAlert"
+    );
+
+
+const notificationButton =
+    document.getElementById(
+        "notificationButton"
+    );
+
+
+const notificationBadge =
+    document.getElementById(
+        "notificationBadge"
+    );
+
+
+
+/* ================= CLOSE POPUP ================= */
+
+closeCombinedAlert.addEventListener(
+    "click",
+    function () {
+
+        combinedAlertPopup.classList.remove(
+            "show"
+        );
+
+    }
+);
+
+
+
+/* ================= NOTIFICATION BUTTON ================= */
+
+notificationButton.addEventListener(
+    "click",
+    function () {
+
+
+        const count =
+            parseInt(
+                notificationBadge.innerText
+            ) || 0;
+
+
+        /*
+           Clicking notification opens
+           the popup if there is at least
+           one alert.
+        */
+
+        if (count > 0) {
+
+            combinedAlertCountElement.innerText =
+                count;
+
+            combinedAlertPopup.classList.add(
+                "show"
+            );
+
+        }
+
+    }
+);
+
+
+
+/* ================= CHECK COMBINED ALERT ================= */
+
+function checkCombinedAlert(count) {
+
+
+    /*
+       Update popup count.
+    */
+
+    combinedAlertCountElement.innerText =
+        count;
+
+
+    /*
+       Update notification badge.
+    */
+
+    notificationBadge.innerText =
+        count;
+
+
+    /*
+       Automatically show popup at
+       combined count 5.
+    */
+
+    if (
+        count >= 5 &&
+        !combinedAlertShown
+    ) {
+
+        combinedAlertPopup.classList.add(
+            "show"
+        );
+
+        combinedAlertShown = true;
+
+    }
+
+
+    /*
+       If backend counter becomes 0,
+       allow popup to trigger again
+       for the next session.
+    */
+
+    if (count < 5) {
+
+        combinedAlertShown = false;
+
+    }
+
+}
+
+
+
+/* ================= STATUS UPDATE ================= */
+
+async function updateStatus() {
+
+
+    try {
+
+
+        const response =
+            await fetch("/status");
+
+
+        const data =
+            await response.json();
+
+
+
+        /* ================= DRIVER DATA ================= */
+
+
+        document.getElementById(
+            "driver-status"
+        ).innerText =
+            data.status;
+
+
+        document.getElementById(
+            "ear-value"
+        ).innerText =
+            data.ear;
+
+
+        document.getElementById(
+            "mar-value"
+        ).innerText =
+            data.mar;
+
+
+
+        /* ================= COMBINED ALERT ================= */
+
+
+        const combinedAlertCount =
+            data.combined_alert_count || 0;
+
+
+        checkCombinedAlert(
+            combinedAlertCount
+        );
+
+
+
+        /* ================= DRIVER STATUS ================= */
+
+
+        const statusText =
+            document.getElementById(
+                "driver-status"
+            );
+
+
+        const statusDot =
+            document.querySelector(
+                ".status-dot"
+            );
+
+
+        statusText.classList.remove(
+            "awake",
+            "no-face",
+            "drowsy"
+        );
+
+
+        statusDot.classList.remove(
+            "awake",
+            "no-face",
+            "drowsy"
+        );
+
+
+
+        if (data.status === "AWAKE") {
+
+
+            statusText.classList.add(
+                "awake"
+            );
+
+
+            statusDot.classList.add(
+                "awake"
+            );
+
+
+        }
+
+
+        else if (
+            data.status === "NO FACE DETECTED"
+        ) {
+
+
+            statusText.classList.add(
+                "no-face"
+            );
+
+
+            statusDot.classList.add(
+                "no-face"
+            );
+
+
+        }
+
+
+        else if (
+            data.status.includes("DROWSY")
+        ) {
+
+
+            statusText.classList.add(
+                "drowsy"
+            );
+
+
+            statusDot.classList.add(
+                "drowsy"
+            );
+
+
+        }
+
+
+
+        /* ================= SYSTEM STATUS ================= */
+
+
+        const systemStatus =
+            document.getElementById(
+                "system-status"
+            );
+
+
+        const systemMessage =
+            document.getElementById(
+                "system-message"
+            );
+
+
+        systemStatus.classList.remove(
+            "monitoring",
+            "no-face",
+            "alert"
+        );
+
+
+
+        if (data.status === "READY") {
+
+
+            systemStatus.innerText =
+                "READY";
+
+
+            systemMessage.innerText =
+                "Monitoring has not started yet.";
+
+
+        }
+
+
+        else if (data.status === "AWAKE") {
+
+
+            systemStatus.innerText =
+                "MONITORING";
+
+
+            systemMessage.innerText =
+                "Driver monitoring is active.";
+
+
+            systemStatus.classList.add(
+                "monitoring"
+            );
+
+
+        }
+
+
+        else if (
+            data.status.includes("DROWSY")
+        ) {
+
+
+            systemStatus.innerText =
+                "ALERT";
+
+
+            systemMessage.innerText =
+                data.status;
+
+
+            systemStatus.classList.add(
+                "alert"
+            );
+
+
+        }
+
+
+        else if (
+            data.status === "NO FACE DETECTED"
+        ) {
+
+
+            systemStatus.innerText =
+                "NO FACE";
+
+
+            systemMessage.innerText =
+                "No driver face detected.";
+
+
+            systemStatus.classList.add(
+                "no-face"
+            );
+
+
+        }
+
+
+    }
+
+
+    catch (error) {
+
+
+        console.log(
+            "Status update error:",
+            error
+        );
+
+
+    }
+
+}
+
+
+
+/* ================= POLLING ================= */
+
+setInterval(
+    updateStatus,
+    500
+);
+
+
+updateStatus();
+
+
+</script>
+
+
+</body>
+
+</html>

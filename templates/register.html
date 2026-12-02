@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account - Driver Safety Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <div class="login-image">
+
+        <div class="overlay">
+
+            <h1>
+                Driver Drowsiness<br>
+                Detection System
+            </h1>
+
+            <p>
+                Real-time monitoring using computer vision<br>
+                for safer journeys.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="login-section">
+
+        <div class="login-box">
+
+            
+
+            <h2>Driver Safety Monitor</h2>
+
+            <h3>Create your account</h3>
+
+
+            <form action="/register" method="POST">
+
+                <label>Name</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter your name"
+                    required
+                >
+
+
+                <label>Email</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Create a password"
+                    required
+                >
+
+
+                <button type="submit">
+                    Create Account
+                </button>
+
+            </form>
+
+
+            <p class="register">
+
+                Already have an account?
+
+                <a href="/">
+                    Sign In
+                </a>
+
+            </p>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

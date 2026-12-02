@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>History - Driver Safety Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <!-- Brand -->
+        <div class="brand">
+
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 17h14"></path>
+                    <path d="M6 17l1-6h10l1 6"></path>
+                    <path d="M8 11l1.5-3h5L16 11"></path>
+                    <circle cx="8" cy="17" r="1.5"></circle>
+                    <circle cx="16" cy="17" r="1.5"></circle>
+                </svg>
+            </div>
+
+            <div>
+                <strong>Driver Safety</strong>
+                <span>Monitor</span>
+            </div>
+
+        </div>
+
+
+        <!-- Navigation -->
+
+        <nav>
+
+            <!-- Dashboard -->
+            <a href="/dashboard">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 11.5L12 4l9 7.5"></path>
+                        <path d="M5 10.5V20h14v-9.5"></path>
+                        <path d="M9 20v-5h6v5"></path>
+                    </svg>
+                </span>
+
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <!-- Live Monitor -->
+            <a href="/monitor">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="8"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+
+                <span>Live Monitor</span>
+
+            </a>
+
+
+            <!-- History - ACTIVE -->
+            <a class="active" href="/history">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 5h16"></path>
+                        <path d="M4 10h16"></path>
+                        <path d="M4 15h16"></path>
+                        <path d="M4 20h10"></path>
+                    </svg>
+                </span>
+
+                <span>History</span>
+
+            </a>
+
+
+            <!-- Profile -->
+            <a href="/profile">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"></path>
+                    </svg>
+                </span>
+
+                <span>Profile</span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- Logout -->
+
+        <a class="logout" href="/logout">
+
+            <span class="sidebar-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 17l5-5-5-5"></path>
+                    <path d="M15 12H3"></path>
+                    <path d="M20 4v16"></path>
+                </svg>
+            </span>
+
+            <span>Logout</span>
+
+        </a>
+
+    </aside>
+
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+
+        <!-- Top Bar -->
+
+        <header class="topbar">
+
+            <div>
+                <strong>Monitoring History</strong>
+            </div>
+            <a href="/profile" class="user">
+                <div class="user-circle">
+                    {{ user_name[0].upper() if user_name else 'U' }}
+                </div>
+                <span>{{ user_name }}</span>
+            </a>
+
+
+
+        </header>
+
+
+
+        <!-- ================= PAGE CONTENT ================= -->
+
+        <section class="content">
+
+            <!-- Page Heading -->
+
+            <div class="page-heading">
+
+                <h1>
+                    Monitoring History
+                </h1>
+
+                <p>
+                    View previous driver monitoring sessions.
+                </p>
+
+            </div>
+
+
+
+            <!-- ================= HISTORY CARD ================= -->
+
+            <div class="monitor-card">
+
+                <p class="card-label">
+                    Recent Sessions
+                </p>
+
+
+                {% if sessions %}
+
+                <div class="history-table-wrapper">
+
+                    <table class="history-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Duration</th>
+                                <th>Eye Alerts</th>
+                                <th>Yawn Alerts</th>
+                                <th>Average Score</th>
+                                <th>Status</th>
+                                <th>Evidence</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for sess in sessions %}
+
+                            {% set session_alerts = alerts
+                                | selectattr('session_id', 'equalto', sess['id'])
+                                | list %}
+
+
+                            <tr>
+
+                                <td>
+                                    {{ sess['date'] }}
+                                </td>
+
+                                <td>
+                                    {{ sess['duration'] }}
+                                </td>
+
+                                <td>
+                                    {{ sess['eye_alerts'] }}
+                                </td>
+
+                                <td>
+                                    {{ sess['yawn_alerts'] }}
+                                </td>
+
+                                <td>
+
+                                    <span class="score-badge">
+                                        {{ sess['average_score'] }}%
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge">
+                                        {{ sess['status'] }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {% if session_alerts %}
+
+                                    <button
+                                        type="button"
+                                        data-session-id="{{ sess['id'] }}"
+                                        onclick="showEvidence(this.dataset.sessionId)"
+                                    >
+                                        View Evidence
+                                    </button>
+
+                                    {% else %}
+
+                                    <span class="no-evidence">
+                                        No Evidence
+                                    </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                {% else %}
+
+                <p class="no-sessions">
+                    No monitoring sessions recorded yet.
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+
+<!-- ================= EVIDENCE MODAL ================= -->
+
+<div id="evidenceModal" class="evidence-modal">
+
+    <div class="evidence-box">
+
+
+        <div class="evidence-header">
+
+            <div>
+
+                <h2>
+                    Session Evidence
+                </h2>
+
+                <p>
+                    Drowsiness events detected during this session
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="close-evidence"
+                onclick="closeEvidence()"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+
+        <div id="evidenceContent">
+
+
+            {% for sess in sessions %}
+
+            {% set session_alerts = alerts
+                | selectattr('session_id', 'equalto', sess['id'])
+                | list %}
+
+
+            {% if session_alerts %}
+
+            <div
+                id="evidence-{{ sess['id'] }}"
+                class="session-evidence"
+                style="display: none;"
+            >
+
+
+                {% for alert in session_alerts %}
+
+                <div class="evidence-item">
+
+
+                    <div class="evidence-info">
+
+
+                        <div>
+
+                            <strong>
+                                Event
+                            </strong>
+
+                            <span>
+                                {{ alert['event_type'] }}
+                            </span>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong>
+                                Time
+                            </strong>
+
+                            <span>
+                                {{ alert['timestamp'] }}
+                            </span>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong>
+                                EAR
+                            </strong>
+
+                            <span>
+                                {{ alert['ear'] }}
+                            </span>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong>
+                                MAR
+                            </strong>
+
+                            <span>
+                                {{ alert['mar'] }}
+                            </span>
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    {% if alert['image_path'] %}
+
+                    <img
+                        src="{{ url_for(
+                            'evidence_file',
+                            filename=alert['image_path'].replace('\\', '/').split('/')[-1]
+                        ) }}"
+                        alt="Drowsiness Evidence"
+                        class="evidence-image"
+                    >
+
+                    {% endif %}
+
+
+                </div>
+
+                {% endfor %}
+
+
+            </div>
+
+            {% endif %}
+
+            {% endfor %}
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+function showEvidence(sessionId) {
+
+    const modal =
+        document.getElementById("evidenceModal");
+
+    const content =
+        document.getElementById("evidenceContent");
+
+    const allEvidence =
+        content.children;
+
+
+    for (let i = 0; i < allEvidence.length; i++) {
+
+        allEvidence[i].style.display = "none";
+
+    }
+
+
+    const selectedEvidence =
+        document.getElementById(
+            "evidence-" + sessionId
+        );
+
+
+    if (selectedEvidence) {
+
+        selectedEvidence.style.display = "block";
+
+    }
+
+
+    modal.style.display = "block";
+
+}
+
+
+
+function closeEvidence() {
+
+    document.getElementById(
+        "evidenceModal"
+    ).style.display = "none";
+
+}
+
+</script>
+
+
+</body>
+
+</html>

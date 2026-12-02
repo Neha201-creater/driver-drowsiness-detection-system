@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - Driver Safety Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <!-- Brand -->
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 17h14"></path>
+                    <path d="M6 17l1-6h10l1 6"></path>
+                    <path d="M8 11l1.5-3h5L16 11"></path>
+                    <circle cx="8" cy="17" r="1.5"></circle>
+                    <circle cx="16" cy="17" r="1.5"></circle>
+                </svg>
+            </div>
+
+            <div>
+                <strong>Driver Safety</strong>
+                <span>Monitor</span>
+            </div>
+
+        </div>
+
+
+        <!-- Navigation -->
+
+        <nav>
+
+            <a class="active" href="/dashboard">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 11.5L12 4l9 7.5"></path>
+                        <path d="M5 10.5V20h14v-9.5"></path>
+                        <path d="M9 20v-5h6v5"></path>
+                    </svg>
+                </span>
+
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <a href="/monitor">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="8"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+
+                <span>Live Monitor</span>
+
+            </a>
+
+
+            <a href="/history">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 5h16"></path>
+                        <path d="M4 10h16"></path>
+                        <path d="M4 15h16"></path>
+                        <path d="M4 20h10"></path>
+                    </svg>
+                </span>
+
+                <span>History</span>
+
+            </a>
+
+
+            <a href="/profile">
+
+                <span class="sidebar-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"></path>
+                    </svg>
+                </span>
+
+                <span>Profile</span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- Logout -->
+
+        <a class="logout" href="/logout">
+
+            <span class="sidebar-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 17l5-5-5-5"></path>
+                    <path d="M15 12H3"></path>
+                    <path d="M20 4v16"></path>
+                </svg>
+            </span>
+
+            <span>Logout</span>
+
+        </a>
+
+    </aside>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-spacer"></div>
+
+            <a href="/profile" class="user">
+
+                <div class="user-circle">
+                    {{ user_name[0].upper() }}
+                </div>
+
+                <span>{{ user_name }}</span>
+
+            </a>
+
+        </header>
+
+
+        <!-- ================= PAGE CONTENT ================= -->
+
+        <section class="content">
+
+
+            <!-- PAGE HEADING -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>
+                        <span id="greeting"></span>, {{ user_name }}
+                    </h1>
+
+                    <p>
+                        Here's your monitoring overview for today.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= STAT CARDS ================= -->
+
+            <div class="stats">
+
+
+                <!-- CURRENT STATUS -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon status-icon">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="M7 10h10"></path>
+                            <path d="M8 7h8"></path>
+                            <path d="M6 13h12"></path>
+                            <circle cx="8" cy="17" r="1"></circle>
+                            <circle cx="16" cy="17" r="1"></circle>
+                            <path d="M5 17V9l2-4h10l2 4v8"></path>
+                        </svg>
+
+                    </div>
+
+
+                    <div class="stat-content">
+
+                        <div class="stat-title">
+                            Current Status
+                        </div>
+
+
+                        <div class="status">
+
+                            <span
+                                class="status-dot"
+                                id="statusDot">
+                            </span>
+
+                            <span id="currentStatus">
+                                READY
+                            </span>
+
+                        </div>
+
+
+                        <p
+                            class="stat-description"
+                            id="status-description">
+                            System is ready to monitor
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL ALERTS -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon alert-icon">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 4v10"></path>
+                            <path d="M7 14h10"></path>
+                            <path d="M5 18h14"></path>
+                            <path d="M8 10h8"></path>
+                        </svg>
+
+                    </div>
+
+
+                    <div class="stat-content">
+
+                        <div class="stat-title">
+                            Total Alerts
+                        </div>
+
+                        <div class="stat-number">
+                            {{ total_alerts }}
+                        </div>
+
+                        <p class="stat-description">
+                            Alerts detected today
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SESSION TIME -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon time-icon">
+
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="8"></circle>
+                            <path d="M12 8v5l3 2"></path>
+                        </svg>
+
+                    </div>
+
+
+                    <div class="stat-content">
+
+                        <div class="stat-title">
+                            Session Time
+                        </div>
+
+                        <div class="stat-number">
+                            {{ total_session_time }}
+                        </div>
+
+                        <p class="stat-description">
+                            Monitoring duration
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= LOWER SECTION ================= -->
+
+            <div class="dashboard-grid">
+
+
+                <!-- MONITORING ACTIVITY -->
+
+                <div class="panel activity-panel">
+
+                    <div class="panel-header">
+
+
+                        <div class="panel-title">
+
+                            <div class="panel-title-icon">
+
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M4 19V9"></path>
+                                    <path d="M9 19V5"></path>
+                                    <path d="M14 19v-8"></path>
+                                    <path d="M19 19V7"></path>
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <h2>
+                                    Monitoring Activity
+                                </h2>
+
+                                <p>
+                                    Your monitoring sessions
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Today button -->
+
+                        <button class="date-button">
+
+                            <svg viewBox="0 0 24 24">
+
+                                <rect
+                                    x="4"
+                                    y="5"
+                                    width="16"
+                                    height="15"
+                                    rx="2">
+                                </rect>
+
+                                <path d="M8 3v4"></path>
+                                <path d="M16 3v4"></path>
+                                <path d="M4 10h16"></path>
+
+                            </svg>
+
+
+                            <span>
+                                Today
+                            </span>
+
+
+                            <span class="date-arrow">
+                                ⌄
+                            </span>
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- CHART -->
+
+                    <div class="chart-container">
+                        <canvas id="alertChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- ================= RECENT ALERTS ================= -->
+
+                <div class="panel alerts-panel">
+
+
+                    <div class="panel-header">
+
+
+                        <div class="panel-title">
+
+                            <div class="panel-title-icon alert-panel-icon">
+
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                                    <path d="M10 21h4"></path>
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <h2>
+                                    Recent Alerts
+                                </h2>
+
+                            </div>
+
+                        </div>
+
+
+                        <a href="/history" class="view-all">
+                            View all
+                            <span>
+                                →
+                            </span>
+                        </a>
+
+                    </div>
+
+
+                    <div class="alerts-list">
+
+                        {% if recent_alerts %}
+
+                            {% for alert in recent_alerts %}
+
+                            <div class="alert-item">
+
+
+                                {% if alert['event_type'] == 'EYE_CLOSURE' %}
+
+                                    <div class="alert-dot warning"></div>
+
+
+                                    <div class="alert-details">
+
+                                        <strong>
+                                            Eye closure detected
+                                        </strong>
+
+                                        <span>
+                                            {{ alert['timestamp'] }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <span class="alert-badge warning-badge">
+                                        DROWSY
+                                    </span>
+
+
+                                {% elif alert['event_type'] == 'YAWN' %}
+
+                                    <div class="alert-dot warning"></div>
+
+
+                                    <div class="alert-details">
+
+                                        <strong>
+                                            Yawning detected
+                                        </strong>
+
+                                        <span>
+                                            {{ alert['timestamp'] }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <span class="alert-badge warning-badge">
+                                        DROWSY
+                                    </span>
+
+
+                                {% else %}
+
+                                    <div class="alert-dot danger"></div>
+
+
+                                    <div class="alert-details">
+
+                                        <strong>
+                                            Drowsiness warning
+                                        </strong>
+
+                                        <span>
+                                            {{ alert['timestamp'] }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <span class="alert-badge danger-badge">
+                                        DROWSY
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% endfor %}
+
+
+                        {% else %}
+
+                            <div class="no-alerts">
+
+                                <div class="alert-dot normal"></div>
+
+
+                                <div class="alert-details">
+
+                                    <strong>
+                                        No alerts yet
+                                    </strong>
+
+                                    <span>
+                                        Start monitoring to record alerts.
+                                    </span>
+
+                                </div>
+
+
+                                <span class="alert-badge normal-badge">
+                                    NORMAL
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- ================= COMBINED ALERT POPUP ================== -->
+<!-- ========================================================= -->
+
+<div id="combinedAlertPopup" class="combined-alert-popup">
+
+    <div class="combined-alert-box">
+
+        <div class="combined-alert-icon">
+
+            <svg viewBox="0 0 24 24">
+
+                <path d="M12 3L2.5 20h19L12 3z"></path>
+
+                <path d="M12 9v5"></path>
+
+                <circle cx="12" cy="17.5" r="0.7"></circle>
+
+            </svg>
+
+        </div>
+
+
+        <h2>
+            Drowsiness Alert
+        </h2>
+
+
+        <p>
+            Multiple drowsiness events have been detected.
+        </p>
+
+
+        <p class="combined-alert-count">
+
+            Combined Alerts:
+            <strong id="combinedAlertCount">5</strong>
+
+        </p>
+
+
+        <button
+            type="button"
+            id="closeCombinedAlert">
+
+            OK
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+
+/* ================= GREETING ================= */
+
+const hour = new Date().getHours();
+
+let greeting;
+
+if (hour < 12) {
+
+    greeting = "Good Morning";
+
+}
+else if (hour < 17) {
+
+    greeting = "Good Afternoon";
+
+}
+else {
+
+    greeting = "Good Evening";
+
+}
+
+document.getElementById("greeting").textContent = greeting;
+
+
+
+/* ================= COMBINED ALERT POPUP ================= */
+
+let combinedAlertShown = false;
+
+
+const combinedAlertPopup =
+    document.getElementById("combinedAlertPopup");
+
+
+const combinedAlertCountElement =
+    document.getElementById("combinedAlertCount");
+
+
+const closeCombinedAlert =
+    document.getElementById("closeCombinedAlert");
+
+
+closeCombinedAlert.addEventListener("click", function () {
+
+    combinedAlertPopup.classList.remove("show");
+
+});
+
+
+function checkCombinedAlert(count) {
+
+    combinedAlertCountElement.textContent = count;
+
+
+    /*
+        Show popup when the combined
+        eye + yawn event count reaches 5.
+    */
+
+    if (count >= 5 && !combinedAlertShown) {
+
+        combinedAlertPopup.classList.add("show");
+
+        combinedAlertShown = true;
+
+    }
+
+
+    /*
+        When a new monitoring session starts,
+        the backend resets the counter to 0.
+    */
+
+    if (count < 5) {
+
+        combinedAlertShown = false;
+
+    }
+
+}
+
+
+
+/* ================= LIVE STATUS ================= */
+
+function updateStatus() {
+
+    fetch("/status")
+
+        .then(response => response.json())
+
+        .then(data => {
+
+
+            const status = data.status;
+
+
+            const combinedAlertCount =
+                data.combined_alert_count || 0;
+
+
+            const statusText =
+                document.getElementById("currentStatus");
+
+
+            const statusDot =
+                document.getElementById("statusDot");
+
+
+            const description =
+                document.getElementById("status-description");
+
+
+            /* Check combined eye + yawn alerts */
+
+            checkCombinedAlert(combinedAlertCount);
+
+
+            /* Reset */
+
+            statusDot.className = "status-dot";
+
+
+            /* AWAKE */
+
+            if (status === "AWAKE") {
+
+                statusText.textContent = "AWAKE";
+
+                statusDot.classList.add("awake");
+
+                description.textContent =
+                    "Driver monitoring is active";
+
+            }
+
+
+            /* DROWSY */
+
+            else if (status.includes("DROWSY")) {
+
+                statusText.textContent = "DROWSY";
+
+                statusDot.classList.add("drowsy");
+
+                description.textContent =
+                    "Drowsiness detected";
+
+            }
+
+
+            /* NO FACE */
+
+            else if (status === "NO FACE DETECTED") {
+
+                statusText.textContent = "NO FACE";
+
+                statusDot.classList.add("ready");
+
+                description.textContent =
+                    "No driver face detected";
+
+            }
+
+
+            /* READY */
+
+            else {
+
+                statusText.textContent = "READY";
+
+                statusDot.classList.add("ready");
+
+                description.textContent =
+                    "System is ready to monitor";
+
+            }
+
+        })
+
+        .catch(error => {
+
+            console.log(
+                "Dashboard status error:",
+                error
+            );
+
+        });
+
+}
+
+
+updateStatus();
+
+setInterval(updateStatus, 1000);
+
+
+
+/* ================= CHART ================= */
+
+const graphData =
+    JSON.parse('{{ graph_data | tojson | safe }}');
+
+
+const labels = graphData.map(
+    (item, index) => "Session " + (index + 1)
+);
+
+
+const eyeAlerts = graphData.map(
+    item => item.eye_alerts
+);
+
+
+const yawnAlerts = graphData.map(
+    item => item.yawn_alerts
+);
+
+
+const ctx =
+    document.getElementById("alertChart");
+
+
+new Chart(ctx, {
+
+    type: "bar",
+
+
+    data: {
+
+        labels: labels,
+
+
+        datasets: [
+
+            {
+
+                label: "Eye Alerts",
+
+                data: eyeAlerts,
+
+                backgroundColor: "#55aaf0",
+
+                borderRadius: 2,
+
+                barPercentage: 0.55,
+
+                categoryPercentage: 0.65
+
+            },
+
+
+            {
+
+                label: "Yawn Alerts",
+
+                data: yawnAlerts,
+
+                backgroundColor: "#ff8295",
+
+                borderRadius: 2,
+
+                barPercentage: 0.55,
+
+                categoryPercentage: 0.65
+
+            }
+
+        ]
+
+    },
+
+
+    options: {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+
+        interaction: {
+
+            mode: "index",
+
+            intersect: false
+
+        },
+
+
+        scales: {
+
+
+            /* ================= X AXIS ================= */
+
+            x: {
+
+                offset: true,
+
+                grid: {
+
+                    color: "#edf1f6",
+
+                    drawBorder: false
+
+                },
+
+
+                ticks: {
+
+                    color: "#8290a8",
+
+                    font: {
+
+                        size: 11
+
+                    },
+
+
+                    minRotation: 0,
+
+                    maxRotation: 0,
+
+                    autoSkip: false,
+
+                    align: "center",
+
+                    padding: 8
+
+                }
+
+            },
+
+
+            /* ================= Y AXIS ================= */
+
+            y: {
+
+                beginAtZero: true,
+
+
+                ticks: {
+
+                    stepSize: 1,
+
+                    color: "#8290a8",
+
+                    font: {
+
+                        size: 11
+
+                    }
+
+                },
+
+
+                grid: {
+
+                    color: "#edf1f6",
+
+                    drawBorder: false
+
+                }
+
+            }
+
+        },
+
+
+        plugins: {
+
+
+            /* ================= LEGEND ================= */
+
+            legend: {
+
+                display: true,
+
+                position: "top",
+
+                align: "center",
+
+
+                labels: {
+
+                    usePointStyle: true,
+
+                    pointStyle: "rect",
+
+                    padding: 18,
+
+                    color: "#64748b",
+
+
+                    font: {
+
+                        size: 12
+
+                    }
+
+                }
+
+            },
+
+
+            /* ================= TOOLTIP ================= */
+
+            tooltip: {
+
+                backgroundColor: "#142943",
+
+                padding: 10,
+
+
+                titleFont: {
+
+                    size: 12
+
+                },
+
+
+                bodyFont: {
+
+                    size: 12
+
+                }
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+
+</body>
+
+</html>
